@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 跨年限定｜穿越時空大門的約會</title>
+  <style>
+    :root {
+      --bg-dark: #0f0d1a;
+      --kuromi-purple: #a855f7;
+      --kuromi-soft: #d8b4fe;
+      --hangyodon-teal: #2dd4bf;
+      --hangyodon-soft: #99f6e4;
+      --gold: #fbbf24;
+      --card-bg: rgba(25, 22, 42, 0.85);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #1e1635 0%, #0b192c 55%, #090812 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景煙火畫布 */
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ========== 第一頁：密碼大門 ========== */
+    #gate-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      min-height: 88vh;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .gate-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--kuromi-soft), #fff, var(--hangyodon-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gate-stage {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+    }
+
+    .char-box {
+      width: 28%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .char-img {
+      width: 100%;
+      max-width: 110px;
+      height: auto;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .char-img.kuromi { filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.7)); }
+    .char-img.hangyodon {
+      filter: drop-shadow(0 0 12px rgba(45, 212, 191, 0.7));
+      animation-delay: 1.2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* 雙開拱門 */
+    .door-wrapper {
+      width: 44%;
+      aspect-ratio: 3 / 4;
+      position: relative;
+      border-radius: 999px 999px 12px 12px;
+      overflow: hidden;
+      border: 3px solid rgba(251, 191, 36, 0.6);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.4), inset 0 0 20px rgba(45, 212, 191, 0.35);
+      background: radial-gradient(circle, #fef08a 0%, #a855f7 50%, #0f172a 100%);
+      display: flex;
+    }
+
+    .door-panel {
+      width: 50%;
+      height: 100%;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .door-left {
+      background: linear-gradient(135deg, #2e1065, #581c87);
+      border-right: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .door-right {
+      background: linear-gradient(225deg, #0f766e, #115e59);
+      border-left: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .door-wrapper.open .door-left { transform: translateX(-100%); }
+    .door-wrapper.open .door-right { transform: translateX(100%); }
+
+    .door-lock {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      z-index: 3;
+      filter: drop-shadow(0 0 10px var(--gold));
+      transition: transform 0.5s ease, opacity 0.4s ease;
+    }
+
+    .door-wrapper.open .door-lock {
+      transform: translate(-50%, -50%) rotate(90deg) scale(1.3);
+      opacity: 0;
+    }
+
+    /* 密碼輸入區 */
+    .key-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .key-label {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #passcode-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      background: rgba(10, 10, 22, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+    }
+
+    #passcode-input:focus {
+      border-color: var(--hangyodon-teal);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
+    }
+
+    .btn-primary {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--kuromi-purple), var(--hangyodon-teal));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: #fda4af;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .countdown-box {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .countdown-label {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .countdown-time {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    /* ========== 故事書外框 ========== */
+    #storybook {
+      display: flex;
+      flex-direction: column;
+      min-height: 90vh;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .story-page {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px 18px;
+      backdrop-filter: blur(12px);
+      animation: fadeIn 0.45s ease;
+    }
+
+    .story-page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.25);
+      color: var(--kuromi-soft);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .chapter-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .chapter-text {
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: var(--text-sub);
+    }
+
+    .pair-chars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .pair-chars img {
+      width: 110px;
+      height: auto;
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .pair-chars img:last-child { animation-delay: 1s; }
+
+    /* ========== 第 2 章：藏寶圖 ========== */
+    .treasure-map {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.14), transparent 50%),
+        linear-gradient(160deg, #f3e2c1 0%, #e5cb9a 55%, #d6b278 100%);
+      border-radius: 16px;
+      border: 3px solid #92663a;
+      box-shadow: inset 0 0 30px rgba(92, 54, 18, 0.45);
+      overflow: hidden;
+      margin: 14px 0 8px;
+      color: #452811;
+    }
+
+    .compass {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 1.6rem;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 2px solid #fff;
+      background: #7c3aed;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .map-pin.visited {
+      background: #0d9488;
+      border-color: #fde68a;
+    }
+
+    .map-pin.treasure {
+      background: #dc2626;
+      width: 46px;
+      height: 46px;
+      font-size: 1.25rem;
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .map-pin.treasure.unlocked {
+      opacity: 1;
+      cursor: pointer;
+      animation: pulseGold 1.4s infinite;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8); }
+      50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+    }
+
+    .map-status {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--gold);
+    }
+
+    /* ========== 藏寶圖彈窗 ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 12, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .polaroid {
+      background: #fffaf0;
+      color: #1f2937;
+      border-radius: 10px;
+      padding: 12px 12px 18px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #e5e7eb;
+      margin-bottom: 10px;
+    }
+
+    .polaroid h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: #4c1d95;
+    }
+
+    .polaroid p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    /* ========== 第 3 章：放飛天燈 ========== */
+    .lantern-stage {
+      position: relative;
+      height: 210px;
+      margin: 18px 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0b1026 0%, #1e1b4b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lantern {
+      width: 74px;
+      height: 92px;
+      background: linear-gradient(180deg, var(--kuromi-purple) 0%, #6366f1 45%, var(--hangyodon-teal) 100%);
+      border-radius: 26px 26px 14px 14px;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.7), 0 0 42px rgba(45, 212, 191, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+      transition: transform 3.2s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 3.2s ease;
+    }
+
+    .lantern::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 18px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 14px #facc15;
+    }
+
+    .lantern.fly {
+      transform: translateY(-220px) scale(0.45);
+      opacity: 0;
+    }
+
+    #lantern-done-msg {
+      position: absolute;
+      text-align: center;
+      padding: 0 16px;
+      font-size: 0.95rem;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #lantern-done-msg.show { opacity: 1; }
+
+    /* ========== 第 4 章：極簡約定 ========== */
+    .promise-box {
+      margin: 18px 0 8px;
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      line-height: 1.9;
+      font-size: 1rem;
+      color: #f1f5f9;
+    }
+
+    /* ========== 第 5 章：蝴蝶結情書 ========== */
+    .envelope-wrap {
+      margin: 18px 0 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-btn {
+      width: 100%;
+      padding: 26px 16px;
+      border-radius: 16px;
+      border: 2px dashed rgba(216, 180, 254, 0.55);
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.55), rgba(17, 94, 89, 0.45));
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .letter-paper {
+      width: 100%;
+      background: #fffaf2;
+      color: #2d2638;
+      border-radius: 14px;
+      padding: 22px 18px;
+      line-height: 1.85;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      white-space: pre-line;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .letter-sign {
+      margin-top: 16px;
+      text-align: right;
+      font-weight: 700;
+      color: #5b21b6;
+    }
+
+    /* ========== 底部翻頁導覽 ========== */
+    .story-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .nav-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transition: all 0.25s;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--kuromi-purple), var(--hangyodon-teal));
+    }
+
+    .relock-btn {
+      align-self: center;
+      margin-top: 6px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <main class="app">
+    <!-- ========== 第一頁：密碼大門 ========== -->
+    <section id="gate-screen">
+      <div class="gate-title">✨ 2027 穿越時空大門 ✨</div>
+
+      <div class="gate-stage">
+        <div class="char-box">
+          <img src="kuromi.png" alt="庫洛米" class="char-img kuromi" />
+        </div>
+
+        <div class="door-wrapper" id="door">
+          <div class="door-panel door-left"></div>
+          <div class="door-panel door-right"></div>
+          <div class="door-lock">🔑</div>
+        </div>
+
+        <div class="char-box">
+          <img src="hangyodon.png" alt="人魚漢頓" class="char-img hangyodon" />
+        </div>
+      </div>
+
+      <div class="key-card">
+        <div class="key-label">請輸入通關密語，開啟我們的跨年繪本</div>
+        <div class="key-row">
+          <input id="passcode-input" type="password" placeholder="輸入通關密語" />
+          <button class="btn-primary" id="unlock-btn">開門</button>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+
+      <div class="countdown-box">
+        <div class="countdown-label">距離 2027 年還有</div>
+        <div class="countdown-time" id="countdown-text">計算中...</div>
+      </div>
+    </section>
+
+    <!-- ========== 5 頁故事書 ========== -->
+    <section id="storybook" class="hidden">
+      <div>
+        <!-- 第 1 章 -->
+        <article class="story-page active" data-page="0">
+          <span class="chapter-badge">第 1 章 / 5</span>
+          <h2 class="chapter-title">傳送門的另一端</h2>
+          <p class="chapter-text">
+            雖然 2026 的最後一天沒辦法面對面一起倒數，但只要推開這扇門，庫洛米大王跟人魚漢頓就能在星空下會合。<br /><br />
+            往右翻頁，一起回頭看看我們今年解鎖的每一站吧。
+          </p>
+          <div class="pair-chars">
+            <img src="kuromi.png" alt="庫洛米" style="filter: drop-shadow(0 0 12px rgba(168,85,247,.7));" />
+            <img src="hangyodon.png" alt="人魚漢頓" style="filter: drop-shadow(0 0 12px rgba(45,212,191,.7));" />
+          </div>
+        </article>
+
+        <!-- 第 2 章：藏寶圖 -->
+        <article class="story-page" data-page="1">
+          <span class="chapter-badge">第 2 章 / 5</span>
+          <h2 class="chapter-title">2026 的藏寶圖</h2>
+          <p class="chapter-text">依序點開 6 個月份座標，收集今年最棒的寶藏回憶吧！</p>
+
+          <div class="treasure-map">
+            <div class="compass">🧭</div>
+            <!-- S 型虛線航道 -->
+            <svg class="map-svg" viewBox="0 0 300 410" fill="none">
+              <path
+                d="M 55 58 C 145 40, 210 55, 238 112 C 265 165, 95 140, 62 195 C 32 245, 215 215, 240 268 C 265 320, 95 290, 65 340 C 52 365, 165 378, 228 362"
+                stroke="#6b4423"
+                stroke-width="3.5"
+                stroke-dasharray="7 8"
+                stroke-linecap="round"
+                opacity="0.7"
+              />
+            </svg>
+
+            <button class="map-pin" style="left: 18%; top: 14%;" data-stop="0">2月</button>
+            <button class="map-pin" style="left: 79%; top: 27%;" data-stop="1">4月</button>
+            <button class="map-pin" style="left: 21%; top: 47%;" data-stop="2">6月</button>
+            <button class="map-pin" style="left: 80%; top: 65%;" data-stop="3">8月</button>
+            <button class="map-pin" style="left: 22%; top: 82%;" data-stop="4">10月</button>
+            <button class="map-pin" style="left: 55%; top: 89%;" data-stop="5">12月</button>
+            <button class="map-pin treasure" id="treasure-x" style="left: 82%; top: 88%;">✕</button>
+          </div>
+
+          <div class="map-status" id="map-status">已收集 0 / 6 個座標</div>
+        </article>
+
+        <!-- 第 3 章：放飛天燈 -->
+        <article class="story-page" data-page="2">
+          <span class="chapter-badge">第 3 章 / 5</span>
+          <h2 class="chapter-title">把不開心留在 2026</h2>
+          <p class="chapter-text">
+            這一年我們可能因為一些大大小小的事情，也發生了一些爭執與磨合。<br />
+            謝謝妳願意包容這樣的我。<br />
+            讓我們一起把不開心的事情放進這盞天燈，留在 2026，輕裝邁向 2027 吧。
+          </p>
+
+          <div class="lantern-stage">
+            <div class="lantern" id="lantern">2026</div>
+            <div id="lantern-done-msg">天燈飄走了 ✨<br />不開心已留在 2026，只帶走默契跟偏愛。</div>
+          </div>
+
+          <button class="btn-primary" id="release-lantern-btn" style="width: 100%;">一起放手，迎向 2027</button>
+        </article>
+
+        <!-- 第 4 章：極簡約定 -->
+        <article class="story-page" data-page="3">
+          <span class="chapter-badge">第 4 章 / 5</span>
+          <h2 class="chapter-title">2027 的約定</h2>
+          <div class="pair-chars">
+            <img src="kuromi.png" alt="庫洛米" style="filter: drop-shadow(0 0 12px rgba(168,85,247,.7));" />
+            <img src="hangyodon.png" alt="人魚漢頓" style="filter: drop-shadow(0 0 12px rgba(45,212,191,.7));" />
+          </div>
+          <div class="promise-box">
+            2027 沒有什麼太誇張的願望，<br />
+            只希望今年想去的地方有我、<br />
+            想吃的東西有我，<br />
+            不開心的時候也還是第一個找我。
+          </div>
+        </article>
+
+        <!-- 第 5 章：情書 -->
+        <article class="story-page" data-page="4">
+          <span class="chapter-badge">第 5 章 / 5</span>
+          <h2 class="chapter-title">給貓貓大王的秘密情書</h2>
+          <div class="envelope-wrap">
+            <button class="envelope-btn" id="open-letter-btn">🎀 點這裡拆開紫黑蝴蝶結信封</button>
+            <div class="letter-paper hidden" id="letter-paper">
+              <div id="letter-body"></div>
+              <div class="letter-sign">最愛妳的人魚漢頓 敬上</div>
+            </div>
+          </div>
+          <button class="btn-primary" id="boom-btn" style="width: 100%; margin-top: 8px;">🎆 再放一次跨年煙火</button>
+        </article>
+      </div>
+
+      <div>
+        <nav class="story-nav">
+          <button class="nav-btn" id="prev-btn">← 上一頁</button>
+          <div class="dots" id="page-dots"></div>
+          <button class="nav-btn" id="next-btn">下一頁 →</button>
+        </nav>
+        <div style="text-align: center;">
+          <button class="relock-btn" id="relock-btn">🔒 重新上鎖回到大門</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 藏寶圖彈窗 -->
+  <div class="modal-backdrop hidden" id="map-modal">
+    <div class="polaroid">
+      <img id="modal-img" src="" alt="回憶照片" />
+      <h3 id="modal-title"></h3>
+      <p id="modal-desc"></p>
+      <button class="btn-primary" id="close-modal-btn" style="width: 100%;">收下這站回憶</button>
+    </div>
+  </div>
+
+  <script>
+    // ========= 1. 你可以在這裡直接修改的設定 =========
+    const SECRET_CODE = "88-1"; // 通關密語
+
+    const MAP_STOPS = [
+      {
+        title: "2 月｜草莓園 & 密室逃脫",
+        img: "map_02.jpg",
+        desc: "開年第一站！一邊採甜甜的草莓、一邊一起燒腦逃脫，成功開啟今年的幸福副本。"
+      },
+      {
+        title: "4 月｜日本東京 & 淺草",
+        img: "map_04.jpg",
+        desc: "飛到東京遠征啦！淺草和服、晴空塔跟三麗鷗，每一幕都是今年最閃亮的回憶。"
+      },
+      {
+        title: "6 月｜畢業典禮獻花",
+        img: "map_06.jpg",
+        desc: "見證妳完成重要里程碑的一天！手裡的花雖然會謝，但漢頓會一直陪妳走向下一個階段。"
+      },
+      {
+        title: "8 月｜富邦球場 & 幫阿奇慶生",
+        img: "map_08.jpg",
+        desc: "夏天的熱血都在球場了！一起看球應援、還幫阿奇慶生，吵吵鬧鬧但超級快樂。"
+      },
+      {
+        title: "10 月｜包棟烤肉派對",
+        img: "map_10.jpg",
+        desc: "秋天就是要跟朋友們包棟放空、大口吃烤肉，有妳在旁邊就是最棒的假期。"
+      },
+      {
+        title: "12 月｜聖誕節 & 三週年",
+        img: "map_12.jpg",
+        desc: "一年走到尾聲，我們也順利滿三週年了。謝謝妳今年依然選擇牽著我的手。"
+      }
+    ];
+
+    const LETTER_CONTENT =
+`親愛的貓貓大王：
+
+跨年這天沒辦法在妳身邊一起倒數，心裡其實有點小小遺憾，但想到我們剛一起走過三週年，還有今年累積的這麼多回憶，就覺得距離也只是一下子的事。
+
+謝謝妳在 2026 年陪我去了好多地方、吃了好多好吃的，也在我偶爾笨笨的或是起小脾氣的時候，依然願意包容我。
+
+2027 年也請多多指教啦，我們要繼續一起看煙火、繼續開開心心！
+
+新年快樂！`;
+
+    // ========= 2. 倒數計時（目標：2027/01/01 00:00:00） =========
+    const targetTime = new Date("2027-01-01T00:00:00+08:00").getTime();
+    const countdownText = document.getElementById("countdown-text");
+
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        countdownText.textContent = "🎉 2027 新年快樂！";
+        return;
+      }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      countdownText.textContent =
+        `${String(h).padStart(2, "0")} 時 ${String(m).padStart(2, "0")} 分 ${String(s).padStart(2, "0")} 秒`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ========= 3. 密碼大門開門 =========
+    const gateScreen = document.getElementById("gate-screen");
+    const storybook = document.getElementById("storybook");
+    const door = document.getElementById("door");
+    const passcodeInput = document.getElementById("passcode-input");
+    const errorMsg = document.getElementById("error-msg");
+
+    function tryUnlock() {
+      if (passcodeInput.value.trim() === SECRET_CODE) {
+        errorMsg.textContent = "";
+        door.classList.add("open");
+        launchBurst(window.innerWidth / 2, window.innerHeight * 0.35, 3);
+        setTimeout(() => {
+          gateScreen.classList.add("hidden");
+          storybook.classList.remove("hidden");
+          showPage(0);
+        }, 950);
+      } else {
+        errorMsg.textContent = "密語不對喔，再試一次！";
+      }
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", tryUnlock);
+    passcodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+
+    document.getElementById("relock-btn").addEventListener("click", () => {
+      storybook.classList.add("hidden");
+      gateScreen.classList.remove("hidden");
+      door.classList.remove("open");
+      passcodeInput.value = "";
+    });
+
+    // ========= 4. 故事書翻頁 =========
+    const pages = Array.from(document.querySelectorAll(".story-page"));
+    const dotsWrap = document.getElementById("page-dots");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    let currentPage = 0;
+
+    pages.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dotsWrap.appendChild(dot);
+    });
+
+    function showPage(idx) {
+      currentPage = idx;
+      pages.forEach((p, i) => p.classList.toggle("active", i === idx));
+      Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("active", i === idx));
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === pages.length - 1;
+      if (idx === 3 || idx === 4) {
+        launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.25, 2);
+      }
+    }
+
+    prevBtn.addEventListener("click", () => { if (currentPage > 0) showPage(currentPage - 1); });
+    nextBtn.addEventListener("click", () => { if (currentPage < pages.length - 1) showPage(currentPage + 1); });
+
+    // ========= 5. 藏寶圖互動 =========
+    const visited = new Set();
+    const mapStatus = document.getElementById("map-status");
+    const treasureX = document.getElementById("treasure-x");
+    const modal = document.getElementById("map-modal");
+    const modalImg = document.getElementById("modal-img");
+    const modalTitle = document.getElementById("modal-title");
+    const modalDesc = document.getElementById("modal-desc");
+
+    document.querySelectorAll(".map-pin[data-stop]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.stop);
+        const stop = MAP_STOPS[idx];
+        visited.add(idx);
+        btn.classList.add("visited");
+
+        modalImg.src = stop.img;
+        modalImg.style.display = "block";
+        modalTitle.textContent = stop.title;
+        modalDesc.textContent = stop.desc;
+        modal.classList.remove("hidden");
+
+        mapStatus.textContent = `已收集 ${visited.size} / 6 個座標`;
+        if (visited.size === 6) {
+          treasureX.classList.add("unlocked");
+          mapStatus.textContent = "全部收集完成！快點開紅色 ✕ 寶箱 ✨";
+        }
+      });
+    });
+
+    treasureX.addEventListener("click", () => {
+      if (!treasureX.classList.contains("unlocked")) return;
+      modalImg.style.display = "none";
+      modalTitle.textContent = "🎉 尋寶完成！";
+      modalDesc.textContent = "其實 2026 最棒的寶藏，就是能繼續牽著妳、陪妳一起走進 2027 的漢頓。";
+      modal.classList.remove("hidden");
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 3);
+    });
+
+    document.getElementById("close-modal-btn").addEventListener("click", () => {
+      modal.classList.add("hidden");
+    });
+
+    // ========= 6. 放飛天燈 =========
+    document.getElementById("release-lantern-btn").addEventListener("click", (e) => {
+      document.getElementById("lantern").classList.add("fly");
+      e.target.disabled = true;
+      e.target.textContent = "已放飛 ✨";
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, 2);
+      setTimeout(() => {
+        document.getElementById("lantern-done-msg").classList.add("show");
+      }, 1400);
+    });
+
+    // ========= 7. 拆開情書 =========
+    document.getElementById("letter-body").textContent = LETTER_CONTENT;
+    document.getElementById("open-letter-btn").addEventListener("click", (e) => {
+      e.target.classList.add("hidden");
+      document.getElementById("letter-paper").classList.remove("hidden");
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.28, 3);
+    });
+    document.getElementById("boom-btn").addEventListener("click", () => {
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 4);
+    });
+
+    // ========= 8. 雙色煙火特效 =========
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const colors = ["#c084fc", "#a855f7", "#2dd4bf", "#5eead4", "#fbbf24"];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function createFirework(x, y) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.6 + Math.random() * 3.8;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function launchBurst(cx, cy, times = 2) {
+      for (let i = 0; i < times; i++) {
+        setTimeout(() => {
+          createFirework(cx + (Math.random() - 0.5) * 200, cy + (Math.random() - 0.5) * 120);
+        }, i * 260);
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha -= 0.015;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
