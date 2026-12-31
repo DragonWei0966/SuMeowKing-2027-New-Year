@@ -499,7 +499,7 @@
       color: #f1f5f9;
     }
 
-    /* ========== 第 5 章：蝴蝶結情書 ========== */
+    /* ========== 第 5 章：蝴蝶結情書（炫麗壓軸升級） ========== */
     .envelope-wrap {
       margin: 18px 0 12px;
       display: flex;
@@ -508,28 +508,66 @@
     }
 
     .envelope-btn {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      padding: 26px 16px;
-      border-radius: 16px;
-      border: 2px dashed rgba(216, 180, 254, 0.55);
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.55), rgba(17, 94, 89, 0.45));
+      padding: 28px 18px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      background: linear-gradient(125deg, #4c1d95 0%, #0f766e 48%, #7e22ce 100%);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45), 0 0 36px rgba(45, 212, 191, 0.25);
       color: #fff;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       cursor: pointer;
     }
 
+    .envelope-btn::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -75%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: rotate(22deg);
+      animation: sheen 3.2s infinite;
+    }
+
+    @keyframes sheen {
+      0% { left: -75%; }
+      55%, 100% { left: 135%; }
+    }
+
     .letter-paper {
+      position: relative;
       width: 100%;
-      background: #fffaf2;
+      background: linear-gradient(180deg, #fffdf7 0%, #f7f0ff 100%);
       color: #2d2638;
-      border-radius: 14px;
-      padding: 22px 18px;
+      border-radius: 16px;
+      padding: 24px 18px;
       line-height: 1.85;
       font-size: 0.95rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+      box-shadow:
+        0 0 0 2px rgba(168, 85, 247, 0.28),
+        0 16px 40px rgba(0, 0, 0, 0.55),
+        0 0 32px rgba(45, 212, 191, 0.22);
       white-space: pre-line;
       animation: fadeIn 0.5s ease;
+    }
+
+    .letter-paper::before {
+      content: "✦ 2026 FINALE → 2027 ✦";
+      display: block;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #7e22ce;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(126, 34, 206, 0.25);
     }
 
     .letter-sign {
@@ -537,6 +575,10 @@
       text-align: right;
       font-weight: 700;
       color: #5b21b6;
+    }
+
+    #boom-btn {
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
     }
 
     /* ========== 底部翻頁導覽 ========== */
@@ -873,7 +915,7 @@
       prevBtn.disabled = idx === 0;
       nextBtn.disabled = idx === pages.length - 1;
       if (idx === 3 || idx === 4) {
-        launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.25, 2);
+        launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.25, 3);
       }
     }
 
@@ -936,10 +978,12 @@
     document.getElementById("open-letter-btn").addEventListener("click", (e) => {
       e.target.classList.add("hidden");
       document.getElementById("letter-paper").classList.remove("hidden");
-      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.28, 3);
+      navigator.vibrate?.([40, 60, 80]);
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.28, 4);
     });
     document.getElementById("boom-btn").addEventListener("click", () => {
-      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 4);
+      navigator.vibrate?.([35, 45]);
+      launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 5);
     });
 
     const canvas = document.getElementById("fireworks");
@@ -955,14 +999,17 @@
     window.addEventListener("resize", resize);
 
     function createFirework(x, y) {
-      const count = 42;
+      const count = 64;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count;
-        const speed = 1.6 + Math.random() * 3.8;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = 1.8 + Math.random() * 4.6;
         particles.push({
           x, y,
+          prevX: x,
+          prevY: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
+          size: 1.8 + Math.random() * 2.2,
           alpha: 1,
           color: colors[Math.floor(Math.random() * colors.length)]
         });
@@ -970,10 +1017,16 @@
     }
 
     function launchBurst(cx, cy, times = 2) {
+      const spots = [
+        [cx, cy],
+        [window.innerWidth * 0.22, cy * 0.85],
+        [window.innerWidth * 0.78, cy * 0.85]
+      ];
       for (let i = 0; i < times; i++) {
+        const [sx, sy] = spots[i % spots.length];
         setTimeout(() => {
-          createFirework(cx + (Math.random() - 0.5) * 200, cy + (Math.random() - 0.5) * 120);
-        }, i * 260);
+          createFirework(sx + (Math.random() - 0.5) * 90, sy + (Math.random() - 0.5) * 70);
+        }, i * 240);
       }
     }
 
@@ -981,15 +1034,21 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles = particles.filter((p) => p.alpha > 0.02);
       particles.forEach((p) => {
+        p.prevX = p.x;
+        p.prevY = p.y;
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha -= 0.015;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.045;
+        p.alpha -= 0.014;
         ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(p.prevX, p.prevY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
       });
       ctx.globalAlpha = 1;
       requestAnimationFrame(animate);
