@@ -702,8 +702,7 @@
           <span class="chapter-badge">第 4 章 / 5</span>
           <h2 class="chapter-title">2027 的約定</h2>
           <div class="pair-chars">
-            <img src="kuromi.png" alt="庫洛米" style="filter: drop-shadow(0 0 12px rgba(168,85,247,.7));" />
-            <img src="hangyodon.png" alt="人魚漢頓" style="filter: drop-shadow(0 0 12px rgba(45,212,191,.7));" />
+            <img src="promise_heart.png" alt="庫洛米與人魚漢頓比心" style="width: 190px; max-width: 100%; filter: drop-shadow(0 0 14px rgba(216,180,254,.55));" />
           </div>
           <div class="promise-box">
             2027 沒有什麼太誇張的願望，<br />
@@ -752,8 +751,7 @@
   </div>
 
   <script>
-    // ========= 1. 你可以在這裡直接修改的設定 =========
-    const SECRET_CODE = "88-1"; // 通關密語
+    const SECRET_CODE = "88-1";
 
     const MAP_STOPS = [
       {
@@ -799,13 +797,12 @@
 
 老實說，這一年我也知道自己常常阿巴阿巴、不夠細心，偶爾害妳委屈巴巴、讓妳一個人當 QQ 蘇大寶。謝謝妳一直都這麼願意包容這樣的我。
 
-還記得三年前跨年，妳跟說我是誰罩的嗎？沒錯，我就是蘇老大罩的啦。
+還記得三年前跨年，妳跟我說我是誰罩的嗎？沒錯，我就是蘇老大罩的啦。
 
 2027 年也請多多指教，在新的一年裡，我還是心甘情願當妳的龍小弟，陪妳看更多煙火、吃更多好吃的。
 
 新年快樂！`;
 
-    // ========= 2. 倒數計時（目標：2027/01/01 00:00:00） =========
     const targetTime = new Date("2027-01-01T00:00:00+08:00").getTime();
     const countdownText = document.getElementById("countdown-text");
 
@@ -824,7 +821,6 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // ========= 3. 密碼大門開門 =========
     const gateScreen = document.getElementById("gate-screen");
     const storybook = document.getElementById("storybook");
     const door = document.getElementById("door");
@@ -858,7 +854,6 @@
       passcodeInput.value = "";
     });
 
-    // ========= 4. 故事書翻頁 =========
     const pages = Array.from(document.querySelectorAll(".story-page"));
     const dotsWrap = document.getElementById("page-dots");
     const prevBtn = document.getElementById("prev-btn");
@@ -885,7 +880,6 @@
     prevBtn.addEventListener("click", () => { if (currentPage > 0) showPage(currentPage - 1); });
     nextBtn.addEventListener("click", () => { if (currentPage < pages.length - 1) showPage(currentPage + 1); });
 
-    // ========= 5. 藏寶圖互動 =========
     const visited = new Set();
     const mapStatus = document.getElementById("map-status");
     const treasureX = document.getElementById("treasure-x");
@@ -919,7 +913,7 @@
       if (!treasureX.classList.contains("unlocked")) return;
       modalImg.style.display = "none";
       modalTitle.textContent = "🎉 尋寶完成！";
-      modalDesc.textContent = "其實 2026 最棒的寶藏，就是能繼續牽著妳、陪妳一起走進 2027 的漢頓。";
+      modalDesc.textContent = "其實 2026 最棒的寶藏，就是能繼續牽著妳、陪妳一起走進 2027 的阿龍。";
       modal.classList.remove("hidden");
       launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 3);
     });
@@ -928,7 +922,6 @@
       modal.classList.add("hidden");
     });
 
-    // ========= 6. 放飛天燈 =========
     document.getElementById("release-lantern-btn").addEventListener("click", (e) => {
       document.getElementById("lantern").classList.add("fly");
       e.target.disabled = true;
@@ -939,7 +932,6 @@
       }, 1400);
     });
 
-    // ========= 7. 拆開情書 =========
     document.getElementById("letter-body").textContent = LETTER_CONTENT;
     document.getElementById("open-letter-btn").addEventListener("click", (e) => {
       e.target.classList.add("hidden");
@@ -950,7 +942,6 @@
       launchBurst(window.innerWidth * 0.5, window.innerHeight * 0.3, 4);
     });
 
-    // ========= 8. 雙色煙火特效 =========
     const canvas = document.getElementById("fireworks");
     const ctx = canvas.getContext("2d");
     let particles = [];
